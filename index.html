@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پنل مدیریت ARIXSHOP</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: #0a0a0a;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+        }
+
+        .login-container {
+            background-color: #1a1a1a;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+            padding: 35px;
+            width: 100%;
+            max-width: 430px;
+        }
+
+        .login-title { color: #00d4aa; font-size: 1.6rem; font-weight: bold; text-align: center; margin-bottom: 25px; }
+        .login-buttons { display: flex; flex-direction: column; gap: 12px; }
+        .login-btn-option {
+            background-color: #222; border: 1px solid #444; border-radius: 12px;
+            padding: 16px; color: #ccc; font-size: 1rem; font-weight: bold;
+            cursor: pointer; text-align: center; transition: all 0.2s;
+        }
+        .login-btn-option:hover { background-color: #333; border-color: #00d4aa; color: #00d4aa; }
+        .login-btn-option.admin-opt { border-color: #d4af37; color: #d4af37; }
+        .login-btn-option.admin-opt:hover { background-color: #2a2a1a; }
+        .login-btn-option.disabled { opacity: 0.4; pointer-events: none; border-color: #555; color: #666; }
+
+        .login-form { display: flex; flex-direction: column; gap: 12px; margin-top: 5px; }
+        .input-group { margin-bottom: 12px; display: flex; flex-direction: column; gap: 5px; }
+        label { color: #bbb; font-size: 0.85rem; }
+        input, select {
+            background: #2c2c2c; border: 1px solid #444; border-radius: 10px;
+            padding: 10px 14px; color: #f0f0f0; font-size: 0.95rem; outline: none;
+            font-family: inherit; transition: all 0.2s;
+        }
+        input:focus, select:focus { border-color: #00d4aa; box-shadow: 0 0 0 3px rgba(0,212,170,0.2); background: #333; }
+
+        button {
+            background: #00d4aa; border: none; border-radius: 12px; padding: 12px 18px;
+            color: #0a0a0a; font-weight: bold; font-size: 0.95rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            width: 100%; border: 1px solid #00a884; transition: all 0.2s;
+        }
+        button:hover { background: #00c098; box-shadow: 0 6px 15px rgba(0,212,170,0.3); }
+        .btn-gold { background: #d4af37; border-color: #b8960c; color: #0a0a0a; }
+        .btn-gold:hover { background: #c5a028; }
+        .btn-red { background: #ff4444; border-color: #cc0000; color: white; }
+        .btn-red:hover { background: #cc0000; }
+        .btn-sm { width: auto !important; padding: 5px 10px; font-size: 0.7rem; display: inline-flex; }
+        .btn-back {
+            background: transparent; border: 1px solid #555; border-radius: 10px;
+            padding: 10px; color: #aaa; cursor: pointer; font-size: 0.85rem; margin-top: 5px;
+        }
+        .btn-back:hover { background: #333; color: white; }
+
+        .error-message {
+            color: #ff6b6b; background: #2a1a1a; border: 1px solid #ff4444;
+            border-radius: 8px; padding: 10px; margin-top: 10px; font-weight: bold;
+            text-align: center; font-size: 0.9rem;
+        }
+        .success-message {
+            color: #00d4aa; background: #1a2a2a; border: 1px solid #00d4aa;
+            border-radius: 8px; padding: 10px; margin-top: 10px; font-weight: bold;
+            text-align: center; font-size: 0.9rem;
+        }
+        .info-message {
+            color: #ffaa00; background: #2a2a1a; border: 1px solid #ffaa00;
+            border-radius: 8px; padding: 10px; margin-top: 10px; font-weight: bold;
+            text-align: center; font-size: 0.9rem;
+        }
+        .info-box {
+            background: #1e1e1e; border-radius: 10px; padding: 14px; margin-top: 12px;
+            border: 1px solid #333; color: #ddd; display: flex; flex-direction: column;
+            gap: 6px; font-size: 0.9rem;
+        }
+        .info-item { display: flex; justify-content: space-between; border-bottom: 1px solid #333; padding-bottom: 5px; }
+        .hidden { display: none !important; }
+
+        .panel {
+            background: #1a1a1a; border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.05);
+            padding: 25px; width: 100%; max-width: 850px; display: flex;
+            flex-direction: column; gap: 20px;
+        }
+        .panel-header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid #00d4aa; padding-bottom: 12px; flex-wrap: wrap; gap: 8px;
+        }
+        .panel-title { color: #00d4aa; font-size: 1.3rem; font-weight: bold; }
+        .user-info { display: flex; align-items: center; gap: 8px; color: #ccc; font-size: 0.85rem; }
+        .user-badge { background: #d4af37; color: #0a0a0a; padding: 4px 12px; border-radius: 20px; font-weight: bold; font-size: 0.8rem; }
+        .btn-logout { background: #ff4444; border: none; border-radius: 8px; padding: 6px 12px; color: white; cursor: pointer; font-size: 0.75rem; font-weight: bold; width: auto; }
+
+        .section { background: #222; border-radius: 16px; padding: 18px; border: 1px solid #333; }
+        .section-title {
+            color: #00d4aa; font-size: 1.05rem; font-weight: bold; margin-bottom: 12px;
+            display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #333; padding-bottom: 8px;
+        }
+
+        .tab-buttons { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+        .tab-btn {
+            flex: 1; min-width: 80px; background: #333; color: #ccc; border: 1px solid #555;
+            padding: 8px 6px; border-radius: 10px; font-size: 0.72rem; cursor: pointer;
+        }
+        .tab-btn.active { background: #00d4aa; color: #0a0a0a; border-color: #00a884; }
+        .tab-btn.gold-active { background: #d4af37; color: #0a0a0a; border-color: #b8960c; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.7rem; color: #ddd; }
+        th { background: #333; color: #00d4aa; padding: 6px 3px; text-align: center; border: 1px solid #444; font-size: 0.65rem; white-space: nowrap; }
+        td { padding: 5px 3px; text-align: center; border: 1px solid #333; background: #1e1e1e; font-size: 0.68rem; }
+
+        .status-badge { padding: 2px 8px; border-radius: 12px; font-size: 0.6rem; font-weight: bold; white-space: nowrap; }
+        .status-completed { background: #1a3a2a; color: #00d4aa; }
+        .status-pending { background: #3a3a1a; color: #ffaa00; }
+        .status-cancelled { background: #3a1a1a; color: #ff4444; }
+
+        .generated-code-box {
+            background: #0f0f0f; border: 1px dashed #00d4aa; border-radius: 12px;
+            padding: 10px; margin-top: 10px; display: flex; align-items: center;
+            justify-content: space-between; flex-wrap: wrap; gap: 8px;
+        }
+        .code-text {
+            color: #00d4aa; font-family: 'Courier New', monospace; font-size: 1rem;
+            font-weight: bold; direction: ltr; background: #1a1a1a; padding: 4px 8px; border-radius: 6px;
+        }
+        .copy-btn {
+            background: #333; color: #ccc; border: 1px solid #555; padding: 5px 10px;
+            font-size: 0.7rem; border-radius: 6px; cursor: pointer; width: auto;
+        }
+        .row-flex { display: flex; gap: 8px; flex-wrap: wrap; }
+        .row-flex > * { flex: 1; min-width: 140px; }
+
+        .footer-text {
+            text-align: center; color: #555; font-size: 0.7rem; padding: 8px;
+            border-top: 1px solid #333; margin-top: 5px; letter-spacing: 1px;
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); display: flex; justify-content: center;
+            align-items: center; z-index: 1000;
+        }
+        .modal {
+            background: #1a1a1a; border-radius: 16px; padding: 25px; width: 90%;
+            max-width: 500px; border: 1px solid #d4af37; color: #ddd;
+            max-height: 85vh; overflow-y: auto;
+        }
+        .modal-title { color: #d4af37; font-size: 1.1rem; margin-bottom: 15px; text-align: center; }
+        .toggle-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 8px; border-bottom: 1px solid #333; gap: 10px;
+        }
+        .toggle-label { color: #ccc; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== صفحه لاگین ==================== -->
+    <div id="loginPage" class="login-container">
+        <div class="login-title">🔐 ARIXSHOP</div>
+        <div id="loginMenu" class="login-buttons">
+            <button class="login-btn-option admin-opt" onclick="showAdminLogin()">👨‍💼 ورود به پنل مدیریت</button>
+            <button class="login-btn-option" id="btnMoneyLogin" onclick="showMoneyLogin()">💵 استعلام کد واریزی</button>
+            <button class="login-btn-option" id="btnUserLogin" onclick="showUserLogin()">👤 استعلام کد یوزر</button>
+            <button class="login-btn-option" id="btnUOrderTrack" onclick="showUOrderTrack()">📦 پیگیری سفارش یوزر</button>
+        </div>
+
+        <div id="adminLoginForm" class="login-form hidden">
+            <div class="input-group"><label>👤 نام کاربری</label><input type="text" id="adminUsername" placeholder="نام کاربری" autocomplete="off"></div>
+            <div class="input-group"><label>🔑 رمز عبور</label><input type="password" id="adminPassword" placeholder="رمز عبور"></div>
+            <button class="btn-gold" id="adminLoginBtn">ورود</button>
+            <button class="btn-back" onclick="backToLoginMenu()">↩ بازگشت</button>
+            <div id="adminLoginError" class="error-message hidden"></div>
+        </div>
+
+        <div id="moneyLoginForm" class="login-form hidden">
+            <div id="moneyDisabledMsg" class="info-message hidden">این قسمت در حال بروزرسانی می‌باشد</div>
+            <div id="moneyActiveForm">
+                <div class="input-group"><label>🎫 کد واریزی</label><input type="text" id="moneyCodeInput" placeholder="ARIXSHOP:MONEY-xxxxxx" style="direction:ltr;text-align:left;" autocomplete="off"></div>
+                <button id="moneyCheckBtn">🔍 استعلام</button>
+                <div id="moneyResult" class="info-box hidden"></div>
+                <div id="moneyFormFields" class="hidden">
+                    <div class="input-group"><label>💳 شماره کارت</label><input type="text" id="moneyCardNumber" placeholder="شماره کارت"></div>
+                    <div class="input-group"><label>👤 نام صاحب کارت</label><input type="text" id="moneyCardName" placeholder="نام"></div>
+                    <button id="moneySubmitBtn">📤 ثبت اطلاعات</button>
+                </div>
+                <div id="moneyError" class="error-message hidden"></div>
+                <div id="moneySuccess" class="success-message hidden"></div>
+            </div>
+            <button class="btn-back" onclick="backToLoginMenu()">↩ بازگشت</button>
+        </div>
+
+        <div id="userLoginForm" class="login-form hidden">
+            <div id="userDisabledMsg" class="info-message hidden">این قسمت در حال بروزرسانی می‌باشد</div>
+            <div id="userActiveForm">
+                <div class="input-group"><label>🎫 کد یوزر</label><input type="text" id="userCodeInput" placeholder="ARIXSHOP:USER-xxxxxx" style="direction:ltr;text-align:left;" autocomplete="off"></div>
+                <button id="userCheckBtn">🔍 استعلام</button>
+                <div id="userResult" class="info-box hidden"></div>
+                <div id="userFormFields" class="hidden">
+                    <div class="input-group"><label>🆔 کد ID عددی</label><input type="number" id="userIdNumber" placeholder="5001"></div>
+                    <div class="input-group"><label>👤 نام کاربری</label><input type="text" id="userUsername" placeholder="نام کاربری"></div>
+                    <button id="userSubmitBtn">📤 ثبت اطلاعات</button>
+                </div>
+                <div id="userError" class="error-message hidden"></div>
+                <div id="userSuccess" class="success-message hidden"></div>
+            </div>
+            <button class="btn-back" onclick="backToLoginMenu()">↩ بازگشت</button>
+        </div>
+
+        <div id="uorderTrackForm" class="login-form hidden">
+            <div class="input-group"><label>🎫 کد سفارش یوزر</label><input type="text" id="uorderTrackInput" placeholder="ARIXSHOP:UORDER-xxxxxx" style="direction:ltr;text-align:left;" autocomplete="off"></div>
+            <button id="uorderTrackBtn">🔍 پیگیری</button>
+            <div id="uorderTrackResult" class="info-box hidden"></div>
+            <div id="uorderTrackError" class="error-message hidden"></div>
+            <button class="btn-back" onclick="backToLoginMenu()">↩ بازگشت</button>
+        </div>
+    </div>
+
+    <!-- ==================== پنل مدیریت ==================== -->
+    <div id="mainPanel" class="panel hidden">
+        <div class="panel-header">
+            <div class="panel-title">🛒 پنل مدیریت</div>
+            <div class="user-info">
+                <span id="currentUserBadge" class="user-badge"></span>
+                <button class="btn-logout" id="logoutBtn">🚪 خروج</button>
+            </div>
+        </div>
+
+        <div class="tab-buttons" id="mainTabs"></div>
+
+        <!-- تب سفارشات -->
+        <div id="tab-orders" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">📝 ثبت سفارش جدید</div>
+                <div class="row-flex">
+                    <div class="input-group"><label>🆔 شناسه عددی</label><input type="number" id="orderIdInput" placeholder="1001"></div>
+                    <div class="input-group"><label>📊 مقدار (100=100K)</label><input type="number" id="orderAmountInput" value="100"></div>
+                </div>
+                <div class="row-flex">
+                    <div class="input-group"><label>👤 نام مشتری</label><input type="text" id="customerNameInput" placeholder="نام مشتری"></div>
+                    <div class="input-group"><label>💵 دلار تتر</label><input type="number" id="tetherInput" value="20" step="0.01"></div>
+                </div>
+                <button id="submitOrderBtn">🎫 ثبت و دریافت کد</button>
+                <div id="orderCodeContainer" class="generated-code-box hidden">
+                    <span class="code-text" id="orderCodeDisplay"></span>
+                    <button class="copy-btn" id="copyOrderCodeBtn">📋 کپی</button>
+                </div>
+                <div id="orderError" class="error-message hidden"></div>
+                <div id="orderSuccess" class="success-message hidden"></div>
+            </div>
+            <div class="section">
+                <div class="section-title">🔄 تغییر وضعیت سفارش</div>
+                <div class="row-flex">
+                    <div class="input-group"><label>🎫 کد سفارش</label><input type="text" id="statusCodeInput" style="direction:ltr;"></div>
+                    <div class="input-group"><label>📌 وضعیت</label><select id="statusSelect"><option value="completed">✅ تکمیل</option><option value="pending">⏳ درحال انجام</option><option value="cancelled">❌ کنسل</option></select></div>
+                </div>
+                <button id="updateStatusBtn">💾 بروزرسانی</button>
+                <div id="statusError" class="error-message hidden"></div>
+                <div id="statusSuccess" class="success-message hidden"></div>
+            </div>
+            <div class="section">
+                <div class="section-title">📋 سابقه سفارشات</div>
+                <div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>📅 تاریخ</th><th>🕐 ساعت</th><th>🆔 شناسه</th><th>👤 مشتری</th><th>📊 مقدار</th><th>💵 تتر</th><th>🎫 کد</th><th>📌 وضعیت</th><th>👤 ثبت‌کننده</th></tr></thead><tbody id="ordersTableBody"></tbody></table></div>
+                <div id="noOrdersMsg" style="text-align:center;color:#888;margin-top:10px;">⏳ هنوز سفارشی ثبت نشده.</div>
+            </div>
+        </div>
+
+        <!-- تب سفارشات یوزر -->
+        <div id="tab-uorders" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">👤 ثبت سفارش یوزر جدید</div>
+                <div class="row-flex">
+                    <div class="input-group"><label>📊 مقدار یوزر</label><input type="text" id="uorderAmountInput" placeholder="مثلاً: 10"></div>
+                    <div class="input-group"><label>👤 نام کاربری</label><input type="text" id="uorderUsernameInput" placeholder="نام کاربری"></div>
+                </div>
+                <div class="row-flex">
+                    <div class="input-group"><label>🆔 آیدی عددی</label><input type="number" id="uorderUserIdInput" placeholder="5001"></div>
+                    <div class="input-group"></div>
+                </div>
+                <button id="submitUOrderBtn">🎫 ثبت سفارش یوزر</button>
+                <div id="uorderCodeContainer" class="generated-code-box hidden">
+                    <span class="code-text" id="uorderCodeDisplay"></span>
+                    <button class="copy-btn" id="copyUOrderCodeBtn">📋 کپی</button>
+                </div>
+                <div id="uorderError" class="error-message hidden"></div>
+                <div id="uorderSuccess" class="success-message hidden"></div>
+            </div>
+            <div class="section">
+                <div class="section-title">🔄 تغییر وضعیت سفارش یوزر</div>
+                <div class="row-flex">
+                    <div class="input-group"><label>🎫 کد سفارش</label><input type="text" id="uorderStatusCodeInput" style="direction:ltr;"></div>
+                    <div class="input-group"><label>📌 وضعیت</label><select id="uorderStatusSelect"><option value="completed">✅ انجام شده</option><option value="pending">⏳ درحال انجام</option></select></div>
+                </div>
+                <button id="updateUOrderStatusBtn">💾 بروزرسانی</button>
+                <div id="uorderStatusError" class="error-message hidden"></div>
+                <div id="uorderStatusSuccess" class="success-message hidden"></div>
+            </div>
+            <div class="section">
+                <div class="section-title">📋 سابقه سفارشات یوزر</div>
+                <div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>📅 تاریخ</th><th>🕐 ساعت</th><th>📊 مقدار</th><th>👤 نام کاربری</th><th>🆔 آیدی</th><th>🎫 کد</th><th>📌 وضعیت</th><th>👤 ثبت‌کننده</th></tr></thead><tbody id="uordersTableBody"></tbody></table></div>
+                <div id="noUOrdersMsg" style="text-align:center;color:#888;margin-top:10px;">⏳ سفارش یوزری ثبت نشده.</div>
+            </div>
+        </div>
+
+        <!-- تب کدهای واریز -->
+        <div id="tab-money" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">💵 ساخت کد واریزی</div>
+                <button id="generateMoneyCodeBtn" class="btn-gold">🎫 تولید کد واریز</button>
+                <div id="moneyCodeContainer" class="generated-code-box hidden">
+                    <span class="code-text" id="moneyCodeDisplay"></span>
+                    <button class="copy-btn" id="copyMoneyCodeBtn">📋 کپی</button>
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">🔄 تغییر وضعیت کد واریزی</div>
+                <div class="row-flex">
+                    <div class="input-group"><label>🎫 کد</label><input type="text" id="moneyStatusCodeInput" style="direction:ltr;"></div>
+                    <div class="input-group"><label>📌 وضعیت</label><select id="moneyStatusSelect"><option value="completed">✅ انجام شده</option><option value="pending">⏳ درحال انجام</option></select></div>
+                </div>
+                <button id="updateMoneyStatusBtn" class="btn-gold">💾 بروزرسانی</button>
+                <div id="moneyStatusError" class="error-message hidden"></div>
+                <div id="moneyStatusSuccess" class="success-message hidden"></div>
+            </div>
+            <div class="section">
+                <div class="section-title">📋 سابقه واریزی‌ها</div>
+                <div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>📅 تاریخ</th><th>🕐 ساعت</th><th>💳 شماره کارت</th><th>👤 نام</th><th>🎫 کد</th><th>📌 وضعیت</th><th>👤 ثبت‌کننده</th></tr></thead><tbody id="moneyTableBody"></tbody></table></div>
+                <div id="noMoneyMsg" style="text-align:center;color:#888;margin-top:10px;">⏳ کد واریزی ساخته نشده.</div>
+            </div>
+        </div>
+
+        <!-- تب کدهای یوزر -->
+        <div id="tab-user" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">👤 ساخت کد یوزر</div>
+                <button id="generateUserCodeBtn">🎫 تولید کد یوزر</button>
+                <div id="userCodeContainer" class="generated-code-box hidden">
+                    <span class="code-text" id="userCodeDisplay"></span>
+                    <button class="copy-btn" id="copyUserCodeBtn">📋 کپی</button>
+                </div>
+            </div>
+            <div class="section">
+                <div class="section-title">🔄 تغییر وضعیت کد یوزر</div>
+                <div class="row-flex">
+                    <div class="input-group"><label>🎫 کد</label><input type="text" id="userStatusCodeInput" style="direction:ltr;"></div>
+                    <div class="input-group"><label>📌 وضعیت</label><select id="userStatusSelect"><option value="completed">✅ انجام شده</option><option value="pending">⏳ درحال انجام</option></select></div>
+                </div>
+                <button id="updateUserStatusBtn">💾 بروزرسانی</button>
+                <div id="userStatusError" class="error-message hidden"></div>
+                <div id="userStatusSuccess" class="success-message hidden"></div>
+            </div>
+            <div class="section">
+                <div class="section-title">📋 سابقه کدهای یوزر</div>
+                <div style="overflow-x:auto;"><table><thead><tr><th>#</th><th>📅 تاریخ</th><th>🕐 ساعت</th><th>🆔 ID عددی</th><th>👤 نام کاربری</th><th>🎫 کد</th><th>📌 وضعیت</th><th>👤 ثبت‌کننده</th></tr></thead><tbody id="userTableBody"></tbody></table></div>
+                <div id="noUserMsg" style="text-align:center;color:#888;margin-top:10px;">⏳ کد یوزر ساخته نشده.</div>
+            </div>
+        </div>
+
+        <!-- تب مشاهده کد -->
+        <div id="tab-lookup" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">🔍 مشاهده اطلاعات کد</div>
+                <div class="input-group"><label>🎫 کد (سفارش/یوزر/واریز/سفارش یوزر)</label><input type="text" id="lookupCodeInput" style="direction:ltr;"></div>
+                <button id="lookupBtn">🔍 جستجو</button>
+                <div id="lookupResult" class="info-box hidden"></div>
+                <div id="lookupError" class="error-message hidden"></div>
+            </div>
+        </div>
+
+        <!-- تب مدیریت کاربران -->
+        <div id="tab-users" class="tab-content hidden">
+            <div class="section">
+                <div class="section-title">⚙️ مدیریت ادمین‌ها</div>
+                <div style="overflow-x:auto;"><table><thead><tr><th>👤 نام کاربری</th><th>🔑 رمز</th><th>⭐ سطح</th><th>➕ افزودن</th><th>📦 سفارشات</th><th>👤 سفارش یوزر</th><th>💵 واریز</th><th>👤 کد یوزر</th><th>🔍 مشاهده</th><th>عملیات</th></tr></thead><tbody id="usersTableBody"></tbody></table></div>
+                <button id="addNewAdminBtn" class="btn-gold" style="margin-top:12px;">➕ افزودن ادمین جدید</button>
+            </div>
+            <div class="section">
+                <div class="section-title">🔧 تنظیمات بخش مشتری</div>
+                <div class="toggle-row">
+                    <span class="toggle-label">💵 استعلام کد واریزی در صفحه لاگین</span>
+                    <button id="toggleMoneyLoginBtn" class="btn-sm">فعال</button>
+                </div>
+                <div class="toggle-row">
+                    <span class="toggle-label">👤 استعلام کد یوزر در صفحه لاگین</span>
+                    <button id="toggleUserLoginBtn" class="btn-sm">فعال</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-text">ساخته شده توسط MRE Studio</div>
+    </div>
+
+    <!-- مودال افزودن ادمین -->
+    <div id="addAdminModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-title">➕ افزودن ادمین جدید</div>
+            <div class="input-group"><label>👤 نام کاربری</label><input type="text" id="newAdminUsername"></div>
+            <div class="input-group"><label>🔑 رمز عبور</label><input type="password" id="newAdminPassword"></div>
+            <div class="toggle-row"><span class="toggle-label">➕ اجازه افزودن ادمین</span><input type="checkbox" id="newCanAddAdmin"></div>
+            <div class="toggle-row"><span class="toggle-label">📦 دسترسی سفارشات</span><input type="checkbox" id="newCanOrders" checked></div>
+            <div class="toggle-row"><span class="toggle-label">👤 دسترسی سفارش یوزر</span><input type="checkbox" id="newCanUOrders" checked></div>
+            <div class="toggle-row"><span class="toggle-label">💵 دسترسی کد واریز</span><input type="checkbox" id="newCanMoney" checked></div>
+            <div class="toggle-row"><span class="toggle-label">👤 دسترسی کد یوزر</span><input type="checkbox" id="newCanUser" checked></div>
+            <div class="toggle-row"><span class="toggle-label">🔍 دسترسی مشاهده کد</span><input type="checkbox" id="newCanLookup" checked></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+                <button id="saveNewAdminBtn" class="btn-gold">💾 ذخیره</button>
+                <button onclick="document.getElementById('addAdminModal').classList.add('hidden')" class="btn-back">انصراف</button>
+            </div>
+            <div id="addAdminError" class="error-message hidden"></div>
+        </div>
+    </div>
+
+    <!-- مودال ویرایش دسترسی -->
+    <div id="editAccessModal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-title" id="editAccessTitle">🔧 ویرایش دسترسی</div>
+            <div class="input-group"><label>🔑 رمز عبور جدید (اختیاری)</label><input type="text" id="editAdminPassword" placeholder="خالی = بدون تغییر"></div>
+            <div class="toggle-row"><span class="toggle-label">➕ اجازه افزودن ادمین</span><input type="checkbox" id="editCanAddAdmin"></div>
+            <div class="toggle-row"><span class="toggle-label">📦 دسترسی سفارشات</span><input type="checkbox" id="editCanOrders"></div>
+            <div class="toggle-row"><span class="toggle-label">👤 دسترسی سفارش یوزر</span><input type="checkbox" id="editCanUOrders"></div>
+            <div class="toggle-row"><span class="toggle-label">💵 دسترسی کد واریز</span><input type="checkbox" id="editCanMoney"></div>
+            <div class="toggle-row"><span class="toggle-label">👤 دسترسی کد یوزر</span><input type="checkbox" id="editCanUser"></div>
+            <div class="toggle-row"><span class="toggle-label">🔍 دسترسی مشاهده کد</span><input type="checkbox" id="editCanLookup"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+                <button id="saveEditAccessBtn" class="btn-gold">💾 ذخیره</button>
+                <button onclick="document.getElementById('editAccessModal').classList.add('hidden')" class="btn-back">انصراف</button>
+            </div>
+            <div id="editAccessError" class="error-message hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== دیتابیس ====================
+        const STORAGE_ORDERS = 'arix_orders_v6';
+        const STORAGE_UORDERS = 'arix_uorders_v6';
+        const STORAGE_MONEY = 'arix_money_v6';
+        const STORAGE_USERS = 'arix_usercodes_v6';
+        const STORAGE_ADMINS = 'arix_admins_v6';
+        const STORAGE_SETTINGS = 'arix_settings_v6';
+
+        function getDB(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch(e) { return []; } }
+        function saveDB(k, d) { localStorage.setItem(k, JSON.stringify(d)); }
+        function genSuf(l=8) { const c='abcdefghijklmnopqrstuvwxyz0123456789'; let r=''; for(let i=0;i<l;i++) r+=c[Math.floor(Math.random()*c.length)]; return r; }
+        function getNow() { const d=new Date(); return { date: d.toLocaleDateString('fa-IR'), time: d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}), iso: d.toISOString() }; }
+        function fmtAmt(a) { return a>=1000 ? (a/1000).toFixed(1).replace('.0','')+'M' : a+'K'; }
+        function copyText(t, btn) {
+            navigator.clipboard.writeText(t).then(()=>{ btn.textContent='✓ کپی شد'; setTimeout(()=>{ btn.textContent='📋 کپی'; },2000); })
+            .catch(()=>{ const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); btn.textContent='✓ کپی شد'; setTimeout(()=>{ btn.textContent='📋 کپی'; },2000); });
+        }
+
+        function getSettings() {
+            const def = { moneyLoginEnabled: true, userLoginEnabled: true };
+            try { return { ...def, ...JSON.parse(localStorage.getItem(STORAGE_SETTINGS)) }; } catch(e) { return def; }
+        }
+        function saveSettings(s) { localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(s)); }
+
+        function initAdmins() {
+            let admins = getDB(STORAGE_ADMINS);
+            if (admins.length === 0) {
+                admins = [
+                    { username: 'ADMIN', password: 'ARIXSHOP2024', level: 'super', canAddAdmin: true, canOrders: true, canUOrders: true, canMoney: true, canUser: true, canLookup: true },
+                    { username: 'MRE', password: 'MREIRAN', level: 'super', canAddAdmin: true, canOrders: true, canUOrders: true, canMoney: true, canUser: true, canLookup: true },
+                    { username: 'TAHA', password: 'ARIXSHOP', level: 'admin', canAddAdmin: false, canOrders: true, canUOrders: true, canMoney: true, canUser: true, canLookup: true },
+                    { username: 'ERFAN', password: 'ARIXSHOP', level: 'admin', canAddAdmin: false, canOrders: true, canUOrders: true, canMoney: true, canUser: true, canLookup: true }
+                ];
+                saveDB(STORAGE_ADMINS, admins);
+            }
+            return admins;
+        }
+
+        let currentUser = null;
+        let currentUserData = null;
+        let editTargetUser = null;
+
+        // ==================== به‌روزرسانی ظاهر لاگین ====================
+        function updateLoginUI() {
+            const settings = getSettings();
+            const btnMoney = document.getElementById('btnMoneyLogin');
+            const btnUser = document.getElementById('btnUserLogin');
+            
+            if (settings.moneyLoginEnabled) {
+                btnMoney.classList.remove('disabled');
+                btnMoney.textContent = '💵 استعلام کد واریزی';
+            } else {
+                btnMoney.classList.add('disabled');
+                btnMoney.textContent = '💵 استعلام کد واریزی (غیرفعال)';
+            }
+            
+            if (settings.userLoginEnabled) {
+                btnUser.classList.remove('disabled');
+                btnUser.textContent = '👤 استعلام کد یوزر';
+            } else {
+                btnUser.classList.add('disabled');
+                btnUser.textContent = '👤 استعلام کد یوزر (غیرفعال)';
+            }
+        }
+
+        // ==================== لاگین ====================
+        function showAdminLogin() { hideAllLogin(); document.getElementById('adminLoginForm').classList.remove('hidden'); }
+        function showMoneyLogin() {
+            const settings = getSettings();
+            hideAllLogin();
+            document.getElementById('moneyLoginForm').classList.remove('hidden');
+            if (!settings.moneyLoginEnabled) {
+                document.getElementById('moneyDisabledMsg').classList.remove('hidden');
+                document.getElementById('moneyActiveForm').classList.add('hidden');
+            } else {
+                document.getElementById('moneyDisabledMsg').classList.add('hidden');
+                document.getElementById('moneyActiveForm').classList.remove('hidden');
+            }
+        }
+        function showUserLogin() {
+            const settings = getSettings();
+            hideAllLogin();
+            document.getElementById('userLoginForm').classList.remove('hidden');
+            if (!settings.userLoginEnabled) {
+                document.getElementById('userDisabledMsg').classList.remove('hidden');
+                document.getElementById('userActiveForm').classList.add('hidden');
+            } else {
+                document.getElementById('userDisabledMsg').classList.add('hidden');
+                document.getElementById('userActiveForm').classList.remove('hidden');
+            }
+        }
+        function showUOrderTrack() { hideAllLogin(); document.getElementById('uorderTrackForm').classList.remove('hidden'); }
+        function backToLoginMenu() { hideAllLogin(); document.getElementById('loginMenu').classList.remove('hidden'); clearLoginForms(); }
+        function hideAllLogin() {
+            ['loginMenu','adminLoginForm','moneyLoginForm','userLoginForm','uorderTrackForm'].forEach(id => document.getElementById(id).classList.add('hidden'));
+        }
+        function clearLoginForms() {
+            ['adminLoginError','moneyError','moneySuccess','userError','userSuccess','moneyResult','userResult','moneyFormFields','userFormFields','moneyDisabledMsg','userDisabledMsg','uorderTrackResult','uorderTrackError'].forEach(id => {
+                const el = document.getElementById(id); if(el) el.classList.add('hidden');
+            });
+            ['adminPassword','moneyCodeInput','userCodeInput','moneyCardNumber','moneyCardName','userIdNumber','userUsername','uorderTrackInput'].forEach(id => {
+                const el = document.getElementById(id); if(el) el.value = '';
+            });
+            document.getElementById('moneyActiveForm')?.classList.remove('hidden');
+            document.getElementById('userActiveForm')?.classList.remove('hidden');
+            window._moneyRecord = null; window._userRecord = null;
+        }
+
+        document.getElementById('adminLoginBtn').addEventListener('click', () => {
+            const u = document.getElementById('adminUsername').value.trim();
+            const p = document.getElementById('adminPassword').value.trim();
+            const err = document.getElementById('adminLoginError');
+            err.classList.add('hidden');
+            if (!u || !p) { err.textContent = '❌ فیلدها را پر کنید.'; err.classList.remove('hidden'); return; }
+            const admins = getDB(STORAGE_ADMINS);
+            const admin = admins.find(a => a.username === u && a.password === p);
+            if (!admin) { err.textContent = '❌ نام کاربری یا رمز اشتباه!'; err.classList.remove('hidden'); return; }
+            const hasAccess = admin.level === 'super' || admin.canOrders || admin.canUOrders || admin.canMoney || admin.canUser || admin.canLookup || admin.canAddAdmin;
+            if (!hasAccess) { err.textContent = '❌ حساب غیرفعال است.'; err.classList.remove('hidden'); return; }
+            currentUser = u;
+            currentUserData = admin;
+            document.getElementById('currentUserBadge').textContent = u;
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('mainPanel').classList.remove('hidden');
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('adminUsername').value = '';
+            buildTabs();
+            switchTab('orders');
+        });
+
+        document.getElementById('adminPassword').addEventListener('keypress', e => { if(e.key==='Enter') document.getElementById('adminLoginBtn').click(); });
+
+        // استعلام کد واریزی (مشتری)
+        document.getElementById('moneyCheckBtn').addEventListener('click', () => {
+            const code = document.getElementById('moneyCodeInput').value.trim();
+            const err = document.getElementById('moneyError'), result = document.getElementById('moneyResult');
+            const fields = document.getElementById('moneyFormFields'), success = document.getElementById('moneySuccess');
+            err.classList.add('hidden'); result.classList.add('hidden'); fields.classList.add('hidden'); success.classList.add('hidden');
+            if (!code) { err.textContent = '❌ کد را وارد کنید.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_MONEY);
+            const rec = data.find(r => r.code === code);
+            if (!rec) { err.textContent = '❌ کد نامعتبر.'; err.classList.remove('hidden'); return; }
+            result.innerHTML = `
+                <div class="info-item"><span>📌 وضعیت:</span><strong>${rec.status==='completed'?'✅ انجام شده':'⏳ در حال انجام'}</strong></div>
+                <div class="info-item"><span>📅 تاریخ:</span><span>${rec.date} - ${rec.time}</span></div>
+                ${rec.cardNumber?`<div class="info-item"><span>💳 کارت:</span><span>${rec.cardNumber}</span></div>`:''}
+                ${rec.cardName?`<div class="info-item"><span>👤 نام:</span><span>${rec.cardName}</span></div>`:''}
+            `;
+            result.classList.remove('hidden');
+            if (!rec.cardNumber) { fields.classList.remove('hidden'); window._moneyRecord = rec; }
+        });
+
+        document.getElementById('moneySubmitBtn').addEventListener('click', () => {
+            const cn = document.getElementById('moneyCardNumber').value.trim();
+            const cna = document.getElementById('moneyCardName').value.trim();
+            const err = document.getElementById('moneyError'), success = document.getElementById('moneySuccess');
+            err.classList.add('hidden'); success.classList.add('hidden');
+            if (!cn || !cna) { err.textContent = '❌ فیلدها را پر کنید.'; err.classList.remove('hidden'); return; }
+            if (!window._moneyRecord) return;
+            const data = getDB(STORAGE_MONEY);
+            const idx = data.findIndex(r => r.code === window._moneyRecord.code);
+            if (idx === -1) { err.textContent = '❌ خطا!'; err.classList.remove('hidden'); return; }
+            data[idx].cardNumber = cn; data[idx].cardName = cna;
+            saveDB(STORAGE_MONEY, data);
+            success.textContent = '✅ ثبت شد.'; success.classList.remove('hidden');
+            document.getElementById('moneyFormFields').classList.add('hidden');
+            document.getElementById('moneyResult').classList.add('hidden');
+            document.getElementById('moneyCodeInput').value = '';
+            window._moneyRecord = null;
+        });
+
+        // استعلام کد یوزر (مشتری)
+        document.getElementById('userCheckBtn').addEventListener('click', () => {
+            const code = document.getElementById('userCodeInput').value.trim();
+            const err = document.getElementById('userError'), result = document.getElementById('userResult');
+            const fields = document.getElementById('userFormFields'), success = document.getElementById('userSuccess');
+            err.classList.add('hidden'); result.classList.add('hidden'); fields.classList.add('hidden'); success.classList.add('hidden');
+            if (!code) { err.textContent = '❌ کد را وارد کنید.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_USERS);
+            const rec = data.find(r => r.code === code);
+            if (!rec) { err.textContent = '❌ کد نامعتبر.'; err.classList.remove('hidden'); return; }
+            result.innerHTML = `
+                <div class="info-item"><span>📌 وضعیت:</span><strong>${rec.status==='completed'?'✅ انجام شده':'⏳ در حال انجام'}</strong></div>
+                <div class="info-item"><span>📅 تاریخ:</span><span>${rec.date} - ${rec.time}</span></div>
+                ${rec.userId?`<div class="info-item"><span>🆔 ID:</span><span>${rec.userId}</span></div>`:''}
+                ${rec.username?`<div class="info-item"><span>👤 کاربری:</span><span>${rec.username}</span></div>`:''}
+            `;
+            result.classList.remove('hidden');
+            if (!rec.userId) { fields.classList.remove('hidden'); window._userRecord = rec; }
+        });
+
+        document.getElementById('userSubmitBtn').addEventListener('click', () => {
+            const uid = document.getElementById('userIdNumber').value.trim();
+            const uname = document.getElementById('userUsername').value.trim();
+            const err = document.getElementById('userError'), success = document.getElementById('userSuccess');
+            err.classList.add('hidden'); success.classList.add('hidden');
+            if (!uid || !uname) { err.textContent = '❌ فیلدها را پر کنید.'; err.classList.remove('hidden'); return; }
+            if (!window._userRecord) return;
+            const data = getDB(STORAGE_USERS);
+            const idx = data.findIndex(r => r.code === window._userRecord.code);
+            if (idx === -1) { err.textContent = '❌ خطا!'; err.classList.remove('hidden'); return; }
+            data[idx].userId = uid; data[idx].username = uname;
+            saveDB(STORAGE_USERS, data);
+            success.textContent = '✅ ثبت شد.'; success.classList.remove('hidden');
+            document.getElementById('userFormFields').classList.add('hidden');
+            document.getElementById('userResult').classList.add('hidden');
+            document.getElementById('userCodeInput').value = '';
+            window._userRecord = null;
+        });
+
+        // پیگیری سفارش یوزر (مشتری)
+        document.getElementById('uorderTrackBtn').addEventListener('click', () => {
+            const code = document.getElementById('uorderTrackInput').value.trim();
+            const err = document.getElementById('uorderTrackError'), result = document.getElementById('uorderTrackResult');
+            err.classList.add('hidden'); result.classList.add('hidden');
+            if (!code) { err.textContent = '❌ کد را وارد کنید.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_UORDERS);
+            const rec = data.find(r => r.code === code);
+            if (!rec) { err.textContent = '❌ کد یافت نشد.'; err.classList.remove('hidden'); return; }
+            result.innerHTML = `
+                <div class="info-item"><span>📌 وضعیت:</span><strong>${rec.status==='completed'?'✅ انجام شده':'⏳ در حال انجام'}</strong></div>
+                <div class="info-item"><span>📅 تاریخ:</span><span>${rec.date} - ${rec.time}</span></div>
+                <div class="info-item"><span>📊 مقدار:</span><span>${rec.amount}</span></div>
+                <div class="info-item"><span>👤 نام کاربری:</span><span>${rec.username}</span></div>
+                <div class="info-item"><span>🆔 آیدی:</span><span>${rec.userId}</span></div>
+            `;
+            result.classList.remove('hidden');
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            if (confirm('خارج می‌شوید؟')) {
+                currentUser = null; currentUserData = null;
+                document.getElementById('mainPanel').classList.add('hidden');
+                document.getElementById('loginPage').classList.remove('hidden');
+                backToLoginMenu();
+            }
+        });
+
+        // ==================== تب‌ها ====================
+        function buildTabs() {
+            const ad = currentUserData;
+            const container = document.getElementById('mainTabs');
+            container.innerHTML = '';
+            const tabs = [];
+            if (ad.level === 'super' || ad.canOrders) tabs.push(['orders', '📦 سفارشات']);
+            if (ad.level === 'super' || ad.canUOrders) tabs.push(['uorders', '👤 سفارش یوزر']);
+            if (ad.level === 'super' || ad.canMoney) tabs.push(['money', '💵 واریز']);
+            if (ad.level === 'super' || ad.canUser) tabs.push(['user', '👤 کد یوزر']);
+            if (ad.level === 'super' || ad.canLookup) tabs.push(['lookup', '🔍 مشاهده']);
+            if (ad.level === 'super' || ad.canAddAdmin) tabs.push(['users', '⚙️ مدیریت']);
+            
+            tabs.forEach((t, i) => {
+                container.innerHTML += `<button class="tab-btn${i===0?' active':''}" data-tab="${t[0]}">${t[1]}</button>`;
+            });
+            
+            document.querySelectorAll('#mainTabs .tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('#mainTabs .tab-btn').forEach(el => el.classList.remove('active', 'gold-active'));
+            const tabEl = document.getElementById('tab-' + tab);
+            if (tabEl) tabEl.classList.remove('hidden');
+            const btn = document.querySelector(`[data-tab="${tab}"]`);
+            if (btn) btn.classList.add(tab === 'money' ? 'gold-active' : 'active');
+            
+            if (tab === 'orders') refreshOrders();
+            else if (tab === 'uorders') refreshUOrders();
+            else if (tab === 'money') refreshMoney();
+            else if (tab === 'user') refreshUserCodes();
+            else if (tab === 'users') { refreshUsersTable(); updateSettingsUI(); }
+        }
+
+        // ==================== سفارشات ====================
+        function refreshOrders() {
+            const data = getDB(STORAGE_ORDERS);
+            const tbody = document.getElementById('ordersTableBody'), noMsg = document.getElementById('noOrdersMsg');
+            tbody.innerHTML = '';
+            if (data.length === 0) { noMsg.classList.remove('hidden'); return; }
+            noMsg.classList.add('hidden');
+            data.forEach((o, i) => {
+                const st = o.status === 'completed' ? '<span class="status-badge status-completed">✅ تکمیل</span>' :
+                           o.status === 'cancelled' ? '<span class="status-badge status-cancelled">❌ کنسل</span>' :
+                           '<span class="status-badge status-pending">⏳ درحال</span>';
+                tbody.innerHTML += `<tr><td>${data.length-i}</td><td>${o.date||'-'}</td><td>${o.time||'-'}</td><td>${o.orderId}</td><td>${o.customerName}</td><td>${fmtAmt(o.orderAmount)}</td><td>${o.tether}$</td><td style="font-size:0.6rem;direction:ltr;">${o.code}</td><td>${st}</td><td>${o.registeredBy}</td></tr>`;
+            });
+        }
+
+        document.getElementById('submitOrderBtn').addEventListener('click', () => {
+            const oid = document.getElementById('orderIdInput').value.trim();
+            const amt = document.getElementById('orderAmountInput').value.trim();
+            const cname = document.getElementById('customerNameInput').value.trim();
+            const teth = document.getElementById('tetherInput').value.trim();
+            const err = document.getElementById('orderError'), suc = document.getElementById('orderSuccess'), con = document.getElementById('orderCodeContainer');
+            err.classList.add('hidden'); suc.classList.add('hidden'); con.classList.add('hidden');
+            if (!oid || isNaN(oid) || Number(oid)<=0) { err.textContent='❌ شناسه نامعتبر.'; err.classList.remove('hidden'); return; }
+            if (!amt || isNaN(amt) || Number(amt)<=0) { err.textContent='❌ مقدار نامعتبر.'; err.classList.remove('hidden'); return; }
+            if (!cname) { err.textContent='❌ نام مشتری الزامی.'; err.classList.remove('hidden'); return; }
+            if (!teth || isNaN(teth) || Number(teth)<0) { err.textContent='❌ تتر نامعتبر.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_ORDERS);
+            if (data.some(o=>o.orderId===Number(oid))) { err.textContent='❌ شناسه تکراری.'; err.classList.remove('hidden'); return; }
+            let code; do { code = 'ARIXSHOP:'+genSuf(10); } while(data.some(o=>o.code===code));
+            const now = getNow();
+            data.unshift({ code, orderId:Number(oid), orderAmount:Number(amt), customerName:cname, tether:Number(teth), status:'pending', registeredBy:currentUser, date:now.date, time:now.time });
+            saveDB(STORAGE_ORDERS, data);
+            document.getElementById('orderCodeDisplay').textContent = code;
+            con.classList.remove('hidden');
+            suc.textContent = '✅ ثبت شد.'; suc.classList.remove('hidden');
+            ['orderIdInput','orderAmountInput','customerNameInput','tetherInput'].forEach((id,i)=> document.getElementById(id).value = i===1?'100':i===3?'20':'');
+            refreshOrders();
+        });
+
+        document.getElementById('copyOrderCodeBtn').addEventListener('click', ()=> copyText(document.getElementById('orderCodeDisplay').textContent, document.getElementById('copyOrderCodeBtn')));
+        
+        document.getElementById('updateStatusBtn').addEventListener('click', ()=>{
+            const code = document.getElementById('statusCodeInput').value.trim();
+            const st = document.getElementById('statusSelect').value;
+            const err = document.getElementById('statusError'), suc = document.getElementById('statusSuccess');
+            err.classList.add('hidden'); suc.classList.add('hidden');
+            if (!code) { err.textContent='❌ کد را وارد کنید.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_ORDERS);
+            const idx = data.findIndex(o=>o.code===code);
+            if (idx===-1) { err.textContent='❌ کد یافت نشد.'; err.classList.remove('hidden'); return; }
+            data[idx].status = st;
+            saveDB(STORAGE_ORDERS, data);
+            suc.textContent='✅ بروزرسانی شد.'; suc.classList.remove('hidden');
+            document.getElementById('statusCodeInput').value='';
+            refreshOrders();
+        });
+
+        // ==================== سفارشات یوزر ====================
+        function refreshUOrders() {
+            const data = getDB(STORAGE_UORDERS);
+            const tbody = document.getElementById('uordersTableBody'), noMsg = document.getElementById('noUOrdersMsg');
+            tbody.innerHTML = '';
+            if (data.length === 0) { noMsg.classList.remove('hidden'); return; }
+            noMsg.classList.add('hidden');
+            data.forEach((o, i) => {
+                const st = o.status === 'completed' ? '<span class="status-badge status-completed">✅ انجام</span>' :
+                           '<span class="status-badge status-pending">⏳ درحال</span>';
+                tbody.innerHTML += `<tr><td>${data.length-i}</td><td>${o.date||'-'}</td><td>${o.time||'-'}</td><td>${o.amount}</td><td>${o.username}</td><td>${o.userId}</td><td style="font-size:0.6rem;direction:ltr;">${o.code}</td><td>${st}</td><td>${o.registeredBy}</td></tr>`;
+            });
+        }
+
+        document.getElementById('submitUOrderBtn').addEventListener('click', () => {
+            const amt = document.getElementById('uorderAmountInput').value.trim();
+            const uname = document.getElementById('uorderUsernameInput').value.trim();
+            const uid = document.getElementById('uorderUserIdInput').value.trim();
+            const err = document.getElementById('uorderError'), suc = document.getElementById('uorderSuccess'), con = document.getElementById('uorderCodeContainer');
+            err.classList.add('hidden'); suc.classList.add('hidden'); con.classList.add('hidden');
+            if (!amt) { err.textContent='❌ مقدار را وارد کنید.'; err.classList.remove('hidden'); return; }
+            if (!uname) { err.textContent='❌ نام کاربری الزامی.'; err.classList.remove('hidden'); return; }
+            if (!uid || isNaN(uid) || Number(uid)<=0) { err.textContent='❌ آیدی نامعتبر.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_UORDERS);
+            let code; do { code = 'ARIXSHOP:UORDER-'+genSuf(8); } while(data.some(o=>o.code===code));
+            const now = getNow();
+            data.unshift({ code, amount: amt, username: uname, userId: Number(uid), status:'pending', registeredBy:currentUser, date:now.date, time:now.time });
+            saveDB(STORAGE_UORDERS, data);
+            document.getElementById('uorderCodeDisplay').textContent = code;
+            con.classList.remove('hidden');
+            suc.textContent = '✅ ثبت شد.'; suc.classList.remove('hidden');
+            ['uorderAmountInput','uorderUsernameInput','uorderUserIdInput'].forEach(id=> document.getElementById(id).value = '');
+            refreshUOrders();
+        });
+
+        document.getElementById('copyUOrderCodeBtn').addEventListener('click', ()=> copyText(document.getElementById('uorderCodeDisplay').textContent, document.getElementById('copyUOrderCodeBtn')));
+        
+        document.getElementById('updateUOrderStatusBtn').addEventListener('click', ()=>{
+            const code = document.getElementById('uorderStatusCodeInput').value.trim();
+            const st = document.getElementById('uorderStatusSelect').value;
+            const err = document.getElementById('uorderStatusError'), suc = document.getElementById('uorderStatusSuccess');
+            err.classList.add('hidden'); suc.classList.add('hidden');
+            if (!code) { err.textContent='❌ کد را وارد کنید.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_UORDERS);
+            const idx = data.findIndex(o=>o.code===code);
+            if (idx===-1) { err.textContent='❌ کد یافت نشد.'; err.classList.remove('hidden'); return; }
+            data[idx].status = st;
+            saveDB(STORAGE_UORDERS, data);
+            suc.textContent='✅ بروزرسانی شد.'; suc.classList.remove('hidden');
+            document.getElementById('uorderStatusCodeInput').value='';
+            refreshUOrders();
+        });
+
+        // ==================== کدهای واریز ====================
+        function refreshMoney() {
+            const data = getDB(STORAGE_MONEY);
+            const tbody = document.getElementById('moneyTableBody'), no = document.getElementById('noMoneyMsg');
+            tbody.innerHTML = '';
+            if (data.length===0) { no.classList.remove('hidden'); return; }
+            no.classList.add('hidden');
+            data.forEach((r,i)=>{
+                const st = r.status==='completed'?'<span class="status-badge status-completed">✅ انجام</span>':'<span class="status-badge status-pending">⏳ درحال</span>';
+                tbody.innerHTML += `<tr><td>${data.length-i}</td><td>${r.date||'-'}</td><td>${r.time||'-'}</td><td>${r.cardNumber||'---'}</td><td>${r.cardName||'---'}</td><td style="font-size:0.6rem;direction:ltr;">${r.code}</td><td>${st}</td><td>${r.registeredBy}</td></tr>`;
+            });
+        }
+
+        document.getElementById('generateMoneyCodeBtn').addEventListener('click', ()=>{
+            const data = getDB(STORAGE_MONEY);
+            let code; do { code='ARIXSHOP:MONEY-'+genSuf(8); } while(data.some(r=>r.code===code));
+            const now = getNow();
+            data.unshift({ code, cardNumber:null, cardName:null, status:'pending', registeredBy:currentUser, date:now.date, time:now.time });
+            saveDB(STORAGE_MONEY, data);
+            document.getElementById('moneyCodeDisplay').textContent=code;
+            document.getElementById('moneyCodeContainer').classList.remove('hidden');
+            refreshMoney();
+        });
+        document.getElementById('copyMoneyCodeBtn').addEventListener('click', ()=> copyText(document.getElementById('moneyCodeDisplay').textContent, document.getElementById('copyMoneyCodeBtn')));
+        
+        document.getElementById('updateMoneyStatusBtn').addEventListener('click', ()=>{
+            const code = document.getElementById('moneyStatusCodeInput').value.trim();
+            const st = document.getElementById('moneyStatusSelect').value;
+            const err = document.getElementById('moneyStatusError'), suc = document.getElementById('moneyStatusSuccess');
+            err.classList.add('hidden'); suc.classList.add('hidden');
+            if (!code) { err.textContent='❌ کد را وارد کنید.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_MONEY);
+            const idx = data.findIndex(r=>r.code===code);
+            if (idx===-1) { err.textContent='❌ کد یافت نشد.'; err.classList.remove('hidden'); return; }
+            data[idx].status = st;
+            saveDB(STORAGE_MONEY, data);
+            suc.textContent='✅ بروزرسانی شد.'; suc.classList.remove('hidden');
+            document.getElementById('moneyStatusCodeInput').value='';
+            refreshMoney();
+        });
+
+        // ==================== کدهای یوزر ====================
+        function refreshUserCodes() {
+            const data = getDB(STORAGE_USERS);
+            const tbody = document.getElementById('userTableBody'), no = document.getElementById('noUserMsg');
+            tbody.innerHTML = '';
+            if (data.length===0) { no.classList.remove('hidden'); return; }
+            no.classList.add('hidden');
+            data.forEach((r,i)=>{
+                const st = r.status==='completed'?'<span class="status-badge status-completed">✅ انجام</span>':'<span class="status-badge status-pending">⏳ درحال</span>';
+                tbody.innerHTML += `<tr><td>${data.length-i}</td><td>${r.date||'-'}</td><td>${r.time||'-'}</td><td>${r.userId||'---'}</td><td>${r.username||'---'}</td><td style="font-size:0.6rem;direction:ltr;">${r.code}</td><td>${st}</td><td>${r.registeredBy}</td></tr>`;
+            });
+        }
+
+        document.getElementById('generateUserCodeBtn').addEventListener('click', ()=>{
+            const data = getDB(STORAGE_USERS);
+            let code; do { code='ARIXSHOP:USER-'+genSuf(8); } while(data.some(r=>r.code===code));
+            const now = getNow();
+            data.unshift({ code, userId:null, username:null, status:'pending', registeredBy:currentUser, date:now.date, time:now.time });
+            saveDB(STORAGE_USERS, data);
+            document.getElementById('userCodeDisplay').textContent=code;
+            document.getElementById('userCodeContainer').classList.remove('hidden');
+            refreshUserCodes();
+        });
+        document.getElementById('copyUserCodeBtn').addEventListener('click', ()=> copyText(document.getElementById('userCodeDisplay').textContent, document.getElementById('copyUserCodeBtn')));
+        
+        document.getElementById('updateUserStatusBtn').addEventListener('click', ()=>{
+            const code = document.getElementById('userStatusCodeInput').value.trim();
+            const st = document.getElementById('userStatusSelect').value;
+            const err = document.getElementById('userStatusError'), suc = document.getElementById('userStatusSuccess');
+            err.classList.add('hidden'); suc.classList.add('hidden');
+            if (!code) { err.textContent='❌ کد را وارد کنید.'; err.classList.remove('hidden'); return; }
+            const data = getDB(STORAGE_USERS);
+            const idx = data.findIndex(r=>r.code===code);
+            if (idx===-1) { err.textContent='❌ کد یافت نشد.'; err.classList.remove('hidden'); return; }
+            data[idx].status = st;
+            saveDB(STORAGE_USERS, data);
+            suc.textContent='✅ بروزرسانی شد.'; suc.classList.remove('hidden');
+            document.getElementById('userStatusCodeInput').value='';
+            refreshUserCodes();
+        });
+
+        // ==================== مشاهده کد ====================
+        document.getElementById('lookupBtn').addEventListener('click', ()=>{
+            const code = document.getElementById('lookupCodeInput').value.trim();
+            const res = document.getElementById('lookupResult'), err = document.getElementById('lookupError');
+            err.classList.add('hidden'); res.classList.add('hidden');
+            if (!code) { err.textContent='❌ کد را وارد کنید.'; err.classList.remove('hidden'); return; }
+            let rec=null, type='';
+            if (code.startsWith('ARIXSHOP:MONEY-')) { rec=getDB(STORAGE_MONEY).find(r=>r.code===code); type='money'; }
+            else if (code.startsWith('ARIXSHOP:USER-')) { rec=getDB(STORAGE_USERS).find(r=>r.code===code); type='user'; }
+            else if (code.startsWith('ARIXSHOP:UORDER-')) { rec=getDB(STORAGE_UORDERS).find(r=>r.code===code); type='uorder'; }
+            else if (code.startsWith('ARIXSHOP:')) { rec=getDB(STORAGE_ORDERS).find(r=>r.code===code); type='order'; }
+            if (!rec) { err.textContent='❌ کد یافت نشد.'; err.classList.remove('hidden'); return; }
+            let h='';
+            if (type==='money') h=`<div class="info-item"><span>📌 نوع:</span><strong>💵 کد واریزی</strong></div><div class="info-item"><span>📌 وضعیت:</span><strong>${rec.status==='completed'?'✅ انجام':'⏳ درحال'}</strong></div><div class="info-item"><span>📅 تاریخ:</span><span>${rec.date} - ${rec.time}</span></div><div class="info-item"><span>💳 کارت:</span><span>${rec.cardNumber||'---'}</span></div><div class="info-item"><span>👤 نام:</span><span>${rec.cardName||'---'}</span></div><div class="info-item"><span>👤 ثبت‌کننده:</span><strong>${rec.registeredBy}</strong></div>`;
+            else if (type==='user') h=`<div class="info-item"><span>📌 نوع:</span><strong>👤 کد یوزر</strong></div><div class="info-item"><span>📌 وضعیت:</span><strong>${rec.status==='completed'?'✅ انجام':'⏳ درحال'}</strong></div><div class="info-item"><span>📅 تاریخ:</span><span>${rec.date} - ${rec.time}</span></div><div class="info-item"><span>🆔 ID:</span><span>${rec.userId||'---'}</span></div><div class="info-item"><span>👤 کاربری:</span><span>${rec.username||'---'}</span></div><div class="info-item"><span>👤 ثبت‌کننده:</span><strong>${rec.registeredBy}</strong></div>`;
+            else if (type==='uorder') h=`<div class="info-item"><span>📌 نوع:</span><strong>📦 سفارش یوزر</strong></div><div class="info-item"><span>📌 وضعیت:</span><strong>${rec.status==='completed'?'✅ انجام':'⏳ درحال'}</strong></div><div class="info-item"><span>📅 تاریخ:</span><span>${rec.date} - ${rec.time}</span></div><div class="info-item"><span>📊 مقدار:</span><span>${rec.amount}</span></div><div class="info-item"><span>👤 کاربری:</span><span>${rec.username}</span></div><div class="info-item"><span>🆔 آیدی:</span><span>${rec.userId}</span></div><div class="info-item"><span>👤 ثبت‌کننده:</span><strong>${rec.registeredBy}</strong></div>`;
+            else h=`<div class="info-item"><span>📌 نوع:</span><strong>📦 سفارش</strong></div><div class="info-item"><span>📌 وضعیت:</span><strong>${rec.status==='completed'?'✅ تکمیل':rec.status==='cancelled'?'❌ کنسل':'⏳ درحال'}</strong></div><div class="info-item"><span>📅 تاریخ:</span><span>${rec.date} - ${rec.time}</span></div><div class="info-item"><span>🆔 شناسه:</span><span>${rec.orderId}</span></div><div class="info-item"><span>👤 مشتری:</span><span>${rec.customerName}</span></div><div class="info-item"><span>📊 مقدار:</span><span>${fmtAmt(rec.orderAmount)}</span></div><div class="info-item"><span>💵 تتر:</span><span>${rec.tether}$</span></div><div class="info-item"><span>👤 ثبت‌کننده:</span><strong>${rec.registeredBy}</strong></div>`;
+            res.innerHTML=h; res.classList.remove('hidden');
+        });
+
+        // ==================== مدیریت کاربران ====================
+        function updateSettingsUI() {
+            const settings = getSettings();
+            const btnMoney = document.getElementById('toggleMoneyLoginBtn');
+            const btnUser = document.getElementById('toggleUserLoginBtn');
+            
+            btnMoney.textContent = settings.moneyLoginEnabled ? '🟢 فعال' : '🔴 غیرفعال';
+            btnMoney.className = 'btn-sm ' + (settings.moneyLoginEnabled ? 'btn-gold' : 'btn-red');
+            
+            btnUser.textContent = settings.userLoginEnabled ? '🟢 فعال' : '🔴 غیرفعال';
+            btnUser.className = 'btn-sm ' + (settings.userLoginEnabled ? 'btn-gold' : 'btn-red');
+        }
+
+        document.getElementById('toggleMoneyLoginBtn').addEventListener('click', ()=>{
+            const settings = getSettings();
+            settings.moneyLoginEnabled = !settings.moneyLoginEnabled;
+            saveSettings(settings);
+            updateSettingsUI();
+            updateLoginUI();
+        });
+
+        document.getElementById('toggleUserLoginBtn').addEventListener('click', ()=>{
+            const settings = getSettings();
+            settings.userLoginEnabled = !settings.userLoginEnabled;
+            saveSettings(settings);
+            updateSettingsUI();
+            updateLoginUI();
+        });
+
+        function refreshUsersTable() {
+            const admins = getDB(STORAGE_ADMINS);
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            const canEdit = (currentUserData.level === 'super');
+            
+            admins.forEach(a => {
+                const showPass = canEdit ? `<span style="cursor:pointer;" onclick="alert('رمز: ${a.password}')">${'•'.repeat(Math.min(a.password.length, 8))}</span>` : '••••';
+                tbody.innerHTML += `<tr>
+                    <td><strong>${a.username}</strong></td><td>${showPass}</td>
+                    <td>${a.level==='super'?'⭐ ابر ادمین':'👤'}</td>
+                    <td>${a.canAddAdmin?'✅':'❌'}</td><td>${a.canOrders?'✅':'❌'}</td>
+                    <td>${a.canUOrders?'✅':'❌'}</td><td>${a.canMoney?'✅':'❌'}</td>
+                    <td>${a.canUser?'✅':'❌'}</td><td>${a.canLookup?'✅':'❌'}</td>
+                    <td>${canEdit && a.level!=='super' ? `
+                        <button class="btn-sm btn-gold" onclick="openEditAccess('${a.username}')">🔧</button>
+                        <button class="btn-sm btn-red" onclick="deleteAdmin('${a.username}')">🗑</button>
+                    ` : (a.level==='super'?'🔒':'---')}</td>
+                </tr>`;
+            });
+        }
+
+        window.openEditAccess = function(username) {
+            const admins = getDB(STORAGE_ADMINS);
+            const admin = admins.find(a => a.username === username);
+            if (!admin || admin.level === 'super') return;
+            editTargetUser = username;
+            document.getElementById('editAccessTitle').textContent = `🔧 ${username}`;
+            document.getElementById('editAdminPassword').value = '';
+            document.getElementById('editCanAddAdmin').checked = admin.canAddAdmin;
+            document.getElementById('editCanOrders').checked = admin.canOrders;
+            document.getElementById('editCanUOrders').checked = admin.canUOrders;
+            document.getElementById('editCanMoney').checked = admin.canMoney;
+            document.getElementById('editCanUser').checked = admin.canUser;
+            document.getElementById('editCanLookup').checked = admin.canLookup;
+            document.getElementById('editAccessError').classList.add('hidden');
+            document.getElementById('editAccessModal').classList.remove('hidden');
+        };
+
+        document.getElementById('saveEditAccessBtn').addEventListener('click', ()=>{
+            if (!editTargetUser) return;
+            const admins = getDB(STORAGE_ADMINS);
+            const admin = admins.find(a => a.username === editTargetUser);
+            if (!admin) return;
+            const newPass = document.getElementById('editAdminPassword').value.trim();
+            if (newPass && newPass.length < 3) { document.getElementById('editAccessError').textContent='❌ رمز حداقل ۳ کاراکتر.'; document.getElementById('editAccessError').classList.remove('hidden'); return; }
+            if (newPass) admin.password = newPass;
+            admin.canAddAdmin = document.getElementById('editCanAddAdmin').checked;
+            admin.canOrders = document.getElementById('editCanOrders').checked;
+            admin.canUOrders = document.getElementById('editCanUOrders').checked;
+            admin.canMoney = document.getElementById('editCanMoney').checked;
+            admin.canUser = document.getElementById('editCanUser').checked;
+            admin.canLookup = document.getElementById('editCanLookup').checked;
+            saveDB(STORAGE_ADMINS, admins);
+            document.getElementById('editAccessModal').classList.add('hidden');
+            refreshUsersTable();
+            editTargetUser = null;
+        });
+
+        window.deleteAdmin = function(username) {
+            if (!confirm(`حذف "${username}"؟`)) return;
+            let admins = getDB(STORAGE_ADMINS);
+            admins = admins.filter(a => a.username !== username);
+            saveDB(STORAGE_ADMINS, admins);
+            refreshUsersTable();
+        };
+
+        document.getElementById('addNewAdminBtn').addEventListener('click', ()=>{
+            document.getElementById('addAdminModal').classList.remove('hidden');
+            document.getElementById('addAdminError').classList.add('hidden');
+            ['newAdminUsername','newAdminPassword'].forEach(id=>document.getElementById(id).value='');
+            ['newCanAddAdmin','newCanOrders','newCanUOrders','newCanMoney','newCanUser','newCanLookup'].forEach(id=>{
+                document.getElementById(id).checked = id === 'newCanAddAdmin' ? false : true;
+            });
+        });
+
+        document.getElementById('saveNewAdminBtn').addEventListener('click', ()=>{
+            const uname = document.getElementById('newAdminUsername').value.trim();
+            const pass = document.getElementById('newAdminPassword').value.trim();
+            if (!uname || !pass) { document.getElementById('addAdminError').textContent='❌ فیلدها را پر کنید.'; document.getElementById('addAdminError').classList.remove('hidden'); return; }
+            if (pass.length < 3) { document.getElementById('addAdminError').textContent='❌ رمز حداقل ۳ کاراکتر.'; document.getElementById('addAdminError').classList.remove('hidden'); return; }
+            const admins = getDB(STORAGE_ADMINS);
+            if (admins.some(a => a.username === uname)) { document.getElementById('addAdminError').textContent='❌ نام کاربری تکراری.'; document.getElementById('addAdminError').classList.remove('hidden'); return; }
+            admins.push({
+                username: uname, password: pass, level: 'admin',
+                canAddAdmin: document.getElementById('newCanAddAdmin').checked,
+                canOrders: document.getElementById('newCanOrders').checked,
+                canUOrders: document.getElementById('newCanUOrders').checked,
+                canMoney: document.getElementById('newCanMoney').checked,
+                canUser: document.getElementById('newCanUser').checked,
+                canLookup: document.getElementById('newCanLookup').checked
+            });
+            saveDB(STORAGE_ADMINS, admins);
+            document.getElementById('addAdminModal').classList.add('hidden');
+            refreshUsersTable();
+        });
+
+        // ==================== شروع ====================
+        initAdmins();
+        updateLoginUI();
+        backToLoginMenu();
+    </script>
+</body>
+  </html>
